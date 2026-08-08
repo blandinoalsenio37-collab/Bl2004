@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b4f9c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>BLANDINO ACADÉMICO</title>
+  <style>
+    :root {
+      --blue: #0b4f9c;
+      --blue2: #1267c5;
+      --navy: #092d59;
+      --white: #ffffff;
+      --bg: #eef4fb;
+      --text: #17243a;
+      --muted: #68778c;
+      --green: #198754;
+      --red: #d9363e;
+      --gold: #d99b16;
+      --shadow: 0 8px 28px rgba(15, 48, 87, 0.12);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    body { min-height: 100vh; }
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid #8fc7ff; outline-offset: 2px; }
+    
+    #app {
+      min-height: 100vh;
+      max-width: 900px;
+      margin: auto;
+      position: relative;
+      padding-bottom: 42px;
+    }
+    
+    .topbar {
+      height: 62px;
+      background: var(--blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+    .topbar.hidden { display: none; }
+    .brand-mini { font-weight: 800; font-size: 15px; letter-spacing: .3px; text-align: center; }
+    .icon-btn {
+      border: 0; background: rgba(255,255,255,0.15); color: #fff;
+      border-radius: 12px; width: 42px; height: 42px; font-size: 20px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    
+    .screen { padding: 20px 16px; min-height: calc(100vh - 62px); }
+    
+    .home {
+      min-height: calc(100vh - 62px);
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+    }
+    .logo {
+      width: 96px; height: 96px; border-radius: 28px;
+      background: linear-gradient(135deg, var(--blue), #072b55);
+      display: grid; place-items: center; color: #fff; font-size: 32px; font-weight: 900;
+      box-shadow: 0 15px 35px rgba(11,79,156,0.28); margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(26px, 6vw, 42px); margin: 0; color: var(--navy); letter-spacing: -0.5px; }
+    .subtitle { font-size: 18px; font-weight: 700; color: var(--blue); margin-top: 5px; }
+    .slogan { margin: 8px 0 24px; color: var(--muted); font-style: italic; }
+    
+    .menu { width: min(100%, 520px); display: grid; gap: 11px; }
+    
+    .btn {
+      border: 0; border-radius: 15px; padding: 14px 17px; min-height: 52px;
+      cursor: pointer; font-weight: 800; transition: transform .18s, filter .18s;
+      box-shadow: 0 5px 15px rgba(20,50,90,0.10); font-size: 15px; text-align: center;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-secondary { background: #fff; color: var(--blue); border: 1px solid #d6e1ee; }
+    .btn-gold { background: #fff2c9; color: #805c00; border: 1px solid #f0e2b0; }
+    .btn-danger { background: #fff; color: var(--red); border: 1px solid #f0b8bd; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .section-title { font-size: 24px; font-weight: 900; margin: 3px 0 4px; color: var(--navy); }
+    .section-sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+    
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 13px; }
+    .card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 17px; }
+    
+    .subject-card { cursor: pointer; border: 1px solid #e0e9f3; display: flex; gap: 13px; align-items: center; min-height: 110px; }
+    .subject-icon {
+      width: 48px; height: 48px; border-radius: 14px; background: #eaf3ff;
+      color: var(--blue); display: grid; place-items: center; font-size: 24px; font-weight: 900; flex: none;
+    }
+    .subject-card h3 { margin: 0 0 5px; font-size: 17px; color: var(--navy); }
+    .small { font-size: 13px; color: var(--muted); }
+    
+    .progress { height: 10px; background: #e3eaf2; border-radius: 99px; overflow: hidden; }
+    .progress > i { display: block; height: 100%; background: linear-gradient(90deg, var(--blue), #48a1ff); border-radius: 99px; transition: width 0.3s ease; }
+    
+    .level-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .level {
+      padding: 12px 6px; background: #fff; border: 1px solid #dce6f0; border-radius: 15px;
+      text-align: center; cursor: pointer; box-shadow: 0 4px 12px rgba(20,50,90,0.06); position: relative;
+    }
+    .level.locked { opacity: 0.55; cursor: not-allowed; background: #edf1f5; }
+    .level.done { border-color: #8bc9aa; background: #f4fbf7; }
+    .level-num { font-weight: 900; font-size: 18px; color: var(--blue); }
+    .level-topics { font-size: 10px; color: var(--muted); margin-top: 4px; line-height: 1.2; height: 26px; overflow: hidden; }
+    .level-status { font-size: 11px; margin-top: 4px; font-weight: 700; }
+    
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #eaf3ff; color: var(--blue); }
+    .badge.gold { background: #fff2c9; color: #805c00; }
+    
+    .quiz-head { background: #fff; border-radius: 18px; padding: 15px; box-shadow: var(--shadow); margin-bottom: 13px; }
+    .quiz-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+    .timer { font-weight: 900; color: var(--blue); font-size: 18px; }
+    .timer.danger { color: var(--red); }
+    
+    .question-card { background: #fff; border-radius: 20px; box-shadow: var(--shadow); padding: 20px; }
+    .topics-tag { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 6px; }
+    .question { font-size: 19px; line-height: 1.45; font-weight: 800; margin: 12px 0 18px; color: var(--navy); }
+    
+    .options { display: grid; gap: 10px; }
+    .option {
+      width: 100%; text-align: left; background: #f7faff; border: 2px solid #dce7f3;
+      border-radius: 15px; padding: 14px; cursor: pointer; font-weight: 700; min-height: 54px;
+      font-size: 15px; line-height: 1.3; color: var(--text); transition: all 0.2s ease;
+    }
+    .option.correct { background: #e8f7ee; border-color: #64b786; color: #146c3b; }
+    .option.wrong { background: #ffebed; border-color: #e08a91; color: #9e2029; }
+    .option.disabled { cursor: default; }
+    
+    .explanation { margin-top: 14px; padding: 13px; border-radius: 13px; background: #f4f7fa; color: #4a596c; font-size: 14px; line-height: 1.45; }
+    .feedback { font-weight: 900; margin-top: 13px; font-size: 16px; }
+    .feedback.ok { color: var(--green); }
+    .feedback.no { color: var(--red); }
+    
+    .result { text-align: center; }
+    .result-card { background: #fff; border-radius: 22px; box-shadow: var(--shadow); padding: 24px 18px; }
+    .score-ring {
+      width: 140px; height: 140px; border-radius: 50%; margin: 12px auto 18px;
+      display: grid; place-items: center; background: conic-gradient(var(--blue) var(--pct), #e6edf5 0);
+    }
+    .score-ring > div {
+      width: 110px; height: 110px; border-radius: 50%; background: #fff;
+      display: grid; place-items: center; font-size: 28px; font-weight: 900; color: var(--navy);
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 16px 0; }
+    .stat { background: #f4f7fb; border-radius: 14px; padding: 12px 6px; }
+    .stat strong { display: block; font-size: 20px; color: var(--navy); }
+    .stat span { font-size: 12px; color: var(--muted); }
+    
+    .actions { display: grid; gap: 10px; margin-top: 18px; }
+    
+    .progress-row { background: #fff; border-radius: 18px; padding: 15px; box-shadow: var(--shadow); margin-bottom: 12px; }
+    .row-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-weight: 800; }
+    
+    .about { line-height: 1.6; text-align: left; }
+    .notice { padding: 14px; border-radius: 14px; background: #fff8df; color: #6c5200; margin: 14px 0; text-align: center; }
+    .success { padding: 16px; border-radius: 16px; background: #e9f8ef; color: #16683a; font-weight: 800; margin: 14px 0; text-align: center; line-height: 1.5; }
+    .danger-box { padding: 16px; border-radius: 16px; background: #ffedef; color: #9c2630; font-weight: 800; margin: 14px 0; text-align: center; }
+    
+    .watermark { position: fixed; bottom: 6px; left: 0; right: 0; text-align: center; color: #8492a4; font-size: 11px; pointer-events: none; z-index: 30; }
+    .toast {
+      position: fixed; left: 50%; bottom: 48px; transform: translate(-50%, 20px);
+      background: #17243a; color: #fff; padding: 11px 18px; border-radius: 12px;
+      opacity: 0; pointer-events: none; transition: .25s; z-index: 100; font-weight: 700; max-width: 90%; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    
+    .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 90; }
+    .confetti i { position: absolute; width: 9px; height: 16px; top: -25px; animation: fall 2s linear forwards; }
+    @keyframes fall { to { transform: translate3d(var(--x), 105vh, 0) rotate(720deg); opacity: 0.1; } }
+    .fade { animation: fade .25s ease; }
+    @keyframes fade { from { opacity: 0.2; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    
+    @media (max-width: 520px) {
+      .level-grid { grid-template-columns: repeat(2, 1fr); }
+      .screen { padding: 15px 12px; }
+      .question { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header id="topbar" class="topbar hidden">
+      <button id="backBtn" class="icon-btn" aria-label="Voltar" onclick="goBack()">←</button>
+      <div class="brand-mini">BLANDINO ACADÉMICO</div>
+      <button id="homeBtn" class="icon-btn" aria-label="Início" onclick="goHome()">⌂</button>
+    </header>
+
+    <main id="screen" class="screen"></main>
+    <div id="toast" class="toast"></div>
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
+    <footer class="watermark">Blandino Alsênio</footer>
+  </div>
+
+<script>
+"use strict";
+
+/* MATRIZ COMPLETA DE CONTEÚDOS DAS 6 DISCIPLINAS (20 NÍVEIS x 2 TEMAS CADA) */
+const CURRICULUM = {
+  "quimica": {
+    "name": "Química Básica",
+    "icon": "🧪",
+    "levels": [
+      [
+        1,
+        "Estrutura atómica",
+        "Soluções"
+      ],
+      [
+        2,
+        "Estados da matéria",
+        "Estequiometria"
+      ],
+      [
+        3,
+        "Ligações químicas",
+        "Ácidos e bases"
+      ],
+      [
+        4,
+        "Tabela periódica",
+        "Termoquímica"
+      ],
+      [
+        5,
+        "Mol e massa molar",
+        "Gases"
+      ],
+      [
+        6,
+        "Reacções químicas",
+        "Estrutura electrónica"
+      ],
+      [
+        7,
+        "Molaridade",
+        "Ligações covalentes"
+      ],
+      [
+        8,
+        "Propriedades da matéria",
+        "pH"
+      ],
+      [
+        9,
+        "Isótopos",
+        "Balanceamento químico"
+      ],
+      [
+        10,
+        "Números quânticos",
+        "Concentração"
+      ],
+      [
+        11,
+        "Ligações iónicas",
+        "Lei dos gases"
+      ],
+      [
+        12,
+        "Estequiometria",
+        "Periodicidade química"
+      ],
+      [
+        13,
+        "Entalpia",
+        "Número de Avogadro"
+      ],
+      [
+        14,
+        "Misturas",
+        "Electronegatividade"
+      ],
+      [
+        15,
+        "Ácidos e bases",
+        "Massa molar"
+      ],
+      [
+        16,
+        "Distribuição electrónica",
+        "Reacções químicas"
+      ],
+      [
+        17,
+        "Soluções",
+        "Tabela periódica"
+      ],
+      [
+        18,
+        "Gases",
+        "Ligações químicas"
+      ],
+      [
+        19,
+        "Transformações químicas",
+        "Molaridade"
+      ],
+      [
+        20,
+        "Termoquímica",
+        "Isótopos"
+      ]
+    ]
+  },
+  "botsist": {
+    "name": "Botânica Sistemática",
+    "icon": "🌿",
+    "levels": [
+      [
+        1,
+        "Taxonomia vegetal",
+        "Família Poaceae"
+      ],
+      [
+        2,
+        "Briófitas",
+        "Nomenclatura botânica"
+      ],
+      [
+        3,
+        "Angiospérmicas",
+        "Sistemas de classificação"
+      ],
+      [
+        4,
+        "Família Fabaceae",
+        "Filogenia vegetal"
+      ],
+      [
+        5,
+        "Pteridófitas",
+        "Chaves de identificação"
+      ],
+      [
+        6,
+        "Gimnospérmicas",
+        "Categorias taxonómicas"
+      ],
+      [
+        7,
+        "Família Solanaceae",
+        "Reino Plantae"
+      ],
+      [
+        8,
+        "Herbários",
+        "Monocotiledóneas"
+      ],
+      [
+        9,
+        "Hepáticas",
+        "Família Asteraceae"
+      ],
+      [
+        10,
+        "Eudicotiledóneas",
+        "História da classificação"
+      ],
+      [
+        11,
+        "Família Lamiaceae",
+        "Filogenia vegetal"
+      ],
+      [
+        12,
+        "Musgos",
+        "Família Rosaceae"
+      ],
+      [
+        13,
+        "Antóceros",
+        "Sistemas naturais"
+      ],
+      [
+        14,
+        "Família Brassicaceae",
+        "Gimnospérmicas"
+      ],
+      [
+        15,
+        "Caracteres taxonómicos",
+        "Monocotiledóneas"
+      ],
+      [
+        16,
+        "Família Euphorbiaceae",
+        "Pteridófitas"
+      ],
+      [
+        17,
+        "Sistemas artificiais",
+        "Angiospérmicas"
+      ],
+      [
+        18,
+        "Identificação de espécies",
+        "Briófitas"
+      ],
+      [
+        19,
+        "Evolução das plantas",
+        "Nomenclatura botânica"
+      ],
+      [
+        20,
+        "Conservação vegetal",
+        "Eudicotiledóneas"
+      ]
+    ]
+  },
+  "botgeral": {
+    "name": "Botânica Geral",
+    "icon": "🌱",
+    "levels": [
+      [
+        1,
+        "Célula vegetal",
+        "Fotossíntese"
+      ],
+      [
+        2,
+        "Raiz",
+        "Tecidos vegetais"
+      ],
+      [
+        3,
+        "Parede celular",
+        "Reprodução vegetal"
+      ],
+      [
+        4,
+        "Folha",
+        "Transporte de seiva"
+      ],
+      [
+        5,
+        "Xilema",
+        "Germinação"
+      ],
+      [
+        6,
+        "Flor",
+        "Respiração vegetal"
+      ],
+      [
+        7,
+        "Meristemas",
+        "Fruto"
+      ],
+      [
+        8,
+        "Caule",
+        "Nutrição mineral"
+      ],
+      [
+        9,
+        "Plastídios",
+        "Polinização"
+      ],
+      [
+        10,
+        "Floema",
+        "Hormonas vegetais"
+      ],
+      [
+        11,
+        "Semente",
+        "Anatomia vegetal"
+      ],
+      [
+        12,
+        "Parênquima",
+        "Transpiração"
+      ],
+      [
+        13,
+        "Reprodução assexuada",
+        "Morfologia vegetal"
+      ],
+      [
+        14,
+        "Colênquima",
+        "Absorção de água"
+      ],
+      [
+        15,
+        "Esclerênquima",
+        "Fecundação"
+      ],
+      [
+        16,
+        "Inflorescência",
+        "Crescimento vegetal"
+      ],
+      [
+        17,
+        "Tecidos de revestimento",
+        "Fotossíntese"
+      ],
+      [
+        18,
+        "Frutos",
+        "Respiração"
+      ],
+      [
+        19,
+        "Estrutura da raiz",
+        "Movimentos das plantas"
+      ],
+      [
+        20,
+        "Estrutura do caule",
+        "Reprodução sexuada"
+      ]
+    ]
+  },
+  "zoosist": {
+    "name": "Zoologia Sistemática",
+    "icon": "🦓",
+    "levels": [
+      [
+        1,
+        "Porifera",
+        "Taxonomia animal"
+      ],
+      [
+        2,
+        "Arthropoda",
+        "Filogenia animal"
+      ],
+      [
+        3,
+        "Cnidaria",
+        "Chordata"
+      ],
+      [
+        4,
+        "Mollusca",
+        "Nomenclatura zoológica"
+      ],
+      [
+        5,
+        "Platyhelminthes",
+        "Echinodermata"
+      ],
+      [
+        6,
+        "Annelida",
+        "Mamíferos"
+      ],
+      [
+        7,
+        "Nematoda",
+        "Insecta"
+      ],
+      [
+        8,
+        "Peixes",
+        "Porifera"
+      ],
+      [
+        9,
+        "Répteis",
+        "Arthropoda"
+      ],
+      [
+        10,
+        "Anfíbios",
+        "Mollusca"
+      ],
+      [
+        11,
+        "Aves",
+        "Cnidaria"
+      ],
+      [
+        12,
+        "Arachnida",
+        "Chordata"
+      ],
+      [
+        13,
+        "Crustacea",
+        "Platyhelminthes"
+      ],
+      [
+        14,
+        "Myriapoda",
+        "Echinodermata"
+      ],
+      [
+        15,
+        "História da classificação animal",
+        "Nematoda"
+      ],
+      [
+        16,
+        "Mamíferos",
+        "Annelida"
+      ],
+      [
+        17,
+        "Chaves dicotómicas",
+        "Insecta"
+      ],
+      [
+        18,
+        "Diversidade animal",
+        "Peixes"
+      ],
+      [
+        19,
+        "Relações filogenéticas",
+        "Aves"
+      ],
+      [
+        20,
+        "Conservação da fauna",
+        "Répteis"
+      ]
+    ]
+  },
+  "zoogeral": {
+    "name": "Zoologia Geral",
+    "icon": "🐾",
+    "levels": [
+      [
+        1,
+        "Características dos animais",
+        "Sistema digestivo"
+      ],
+      [
+        2,
+        "Simetria corporal",
+        "Respiração"
+      ],
+      [
+        3,
+        "Reprodução",
+        "Sistema circulatório"
+      ],
+      [
+        4,
+        "Celoma",
+        "Excreção"
+      ],
+      [
+        5,
+        "Sistema nervoso",
+        "Locomoção"
+      ],
+      [
+        6,
+        "Folhetos embrionários",
+        "Alimentação animal"
+      ],
+      [
+        7,
+        "Órgãos dos sentidos",
+        "Reprodução assexuada"
+      ],
+      [
+        8,
+        "Desenvolvimento embrionário",
+        "Circulação"
+      ],
+      [
+        9,
+        "Comportamento animal",
+        "Digestão"
+      ],
+      [
+        10,
+        "Adaptação",
+        "Sistema respiratório"
+      ],
+      [
+        11,
+        "Esqueleto animal",
+        "Reprodução sexuada"
+      ],
+      [
+        12,
+        "Metamorfose",
+        "Sistema nervoso"
+      ],
+      [
+        13,
+        "Comunicação animal",
+        "Excreção"
+      ],
+      [
+        14,
+        "Habitat",
+        "Desenvolvimento embrionário"
+      ],
+      [
+        15,
+        "Nicho ecológico",
+        "Locomoção"
+      ],
+      [
+        16,
+        "Relações ecológicas",
+        "Órgãos dos sentidos"
+      ],
+      [
+        17,
+        "Cadeias alimentares",
+        "Evolução animal"
+      ],
+      [
+        18,
+        "Camuflagem",
+        "Sistema circulatório"
+      ],
+      [
+        19,
+        "Biodiversidade animal",
+        "Adaptação"
+      ],
+      [
+        20,
+        "Conservação da fauna",
+        "Comportamento animal"
+      ]
+    ]
+  },
+  "didatica": {
+    "name": "Didáctica Geral",
+    "icon": "📚",
+    "levels": [
+      [
+        1,
+        "Conceito de Didáctica",
+        "Avaliação da aprendizagem"
+      ],
+      [
+        2,
+        "Processo de ensino-aprendizagem",
+        "Métodos de ensino"
+      ],
+      [
+        3,
+        "Objectivos educacionais",
+        "Recursos didácticos"
+      ],
+      [
+        4,
+        "Planificação",
+        "Motivação"
+      ],
+      [
+        5,
+        "Conteúdos de ensino",
+        "Avaliação formativa"
+      ],
+      [
+        6,
+        "Relação professor-aluno",
+        "Estratégias de ensino"
+      ],
+      [
+        7,
+        "Técnicas de ensino",
+        "Aprendizagem cooperativa"
+      ],
+      [
+        8,
+        "Plano de aula",
+        "Avaliação sumativa"
+      ],
+      [
+        9,
+        "Didáctica como ciência",
+        "Gestão da sala de aula"
+      ],
+      [
+        10,
+        "Competências",
+        "Métodos activos"
+      ],
+      [
+        11,
+        "Avaliação diagnóstica",
+        "Tecnologias educativas"
+      ],
+      [
+        12,
+        "Organização da aula",
+        "Interdisciplinaridade"
+      ],
+      [
+        13,
+        "Critérios de avaliação",
+        "Ensino tradicional"
+      ],
+      [
+        14,
+        "Instrumentos de avaliação",
+        "Inclusão escolar"
+      ],
+      [
+        15,
+        "Psicologia e Didáctica",
+        "Diferenciação pedagógica"
+      ],
+      [
+        16,
+        "Pedagogia e Didáctica",
+        "Inovação pedagógica"
+      ],
+      [
+        17,
+        "Selecção dos conteúdos",
+        "Aprendizagem individual"
+      ],
+      [
+        18,
+        "Motivação dos alunos",
+        "Avaliação contínua"
+      ],
+      [
+        19,
+        "Ciências relacionadas com a Didáctica",
+        "Educação inclusiva"
+      ],
+      [
+        20,
+        "Tecnologias no ensino",
+        "Planificação curricular"
+      ]
+    ]
+  }
+};
+
+/* BANCO DE QUESTÕES FACTUAIS EXTENSIVO POR TEMA */
+const TOPIC_FACTS = {
+  // Química Básica
+  "Estrutura atómica": [
+    ["A estrutura atómica é constituída por", "núcleo (protões e neutrões) e eletrosfera (eletrões)", ["apenas protões e fotões", "apenas moléculas", "somente neutrões"]],
+    ["O número atómico (Z) representa o número de", "protões no núcleo", ["neutrões", "eletrões de valência apenas", "massa total"]]
+  ],
+  "Soluções": [
+    ["Uma solução é uma mistura", "homogénea composta por soluto e solvente", ["heterogénea visível", "composta apenas por sólidos", "gasosa obrigatoriamente"]],
+    ["O componente dissolvido em menor quantidade em uma solução é o", "soluto", ["solvente", "precipitado", "catalisador"]]
+  ],
+  "Estados da matéria": [
+    ["Os três estados fundamentais da matéria são", "sólido, líquido e gasoso", ["massa, peso e volume", "átomo, molécula e ião", "ácido, base e sal"]],
+    ["A passagem do estado sólido diretamente para o estado gasoso chama-se", "sublimação", ["fusão", "evaporação", "solidificação"]]
+  ],
+  "Estequiometria": [
+    ["A estequiometria baseia-se na lei da conservação da massa de", "Lavoisier", ["Proust", "Dalton", "Avogadro"]],
+    ["Numa reação química equilibrada, a quantidade de átomos dos reagentes deve ser", "igual à dos produtos", ["maior que a dos produtos", "menor que a dos produtos", "nula"]]
+  ],
+  "Ligações químicas": [
+    ["As ligações químicas ocorrem para que os átomos alcancem", "estabilidade eletrónica", ["maior massa", "maior volume", "Carga elétrica nula sempre"]]
+  ],
+  "Ácidos e bases": [
+    ["Segundo Arrhenius, um ácido liberta em água iões", "H⁺ (ou H₃O⁺)", ["OH⁻", "Na⁺", "Cl⁻"]],
+    ["Segundo Arrhenius, uma base liberta em solução aquosa iões", "OH⁻", ["H⁺", "CO₃²⁻", "NH₄⁺"]]
+  ],
+  "Tabela periódica": [
+    ["A Tabela Periódica moderna está organizada em ordem crescente de", "número atómico", ["massa atómica", "número de neutrões", "raio atómico"]]
+  ],
+  "Termoquímica": [
+    ["Uma reação que liberta calor para o meio ambiente é chamada", "exotérmica", ["endotérmica", "isotérmica", "adiabática"]]
+  ],
+  "Mol e massa molar": [
+    ["A constante de Avogadro corresponde aproximadamente a", "6,022 × 10²³ partículas/mol", ["3,00 × 10⁸ m/s", "1,60 × 10⁻¹⁹ C", "9,81 m/s²"]]
+  ],
+  "Gases": [
+    ["A equação geral dos gases ideais é representada por", "PV = nRT", ["P = mV", "E = mc²", "F = ma"]]
+  ],
+  
+  // Botânica
+  "Taxonomia vegetal": [
+    ["A Taxonomia vegetal é a ciência que se ocupa de", "classificar, identificar e nomear as plantas", ["estudar apenas os tecidos animais", "medir a altura das árvores", "analisar o solo agrícola"]]
+  ],
+  "Família Poaceae": [
+    ["A família Poaceae inclui plantas conhecidas como", "gramíneas (como milho, arroz e trigo)", ["leguminosas", "cactos", "orquídeas"]]
+  ],
+  "Briófitas": [
+    ["As Briófitas são plantas avasculares de pequeno porte, como os", "musgos", ["pinheiros", "eucaliptos", "fetos"]]
+  ],
+  "Nomenclatura botânica": [
+    ["O sistema de nomenclatura binomial para espécies foi consolidado por", "Carlos Lineu", ["Charles Darwin", "Gregor Mendel", "Aristóteles"]]
+  ],
+  "Angiospérmicas": [
+    ["A característica principal das Angiospérmicas é a presença de", "flores e frutos protegendo as sementes", ["sementes nuas sem fruto", "ausência de vasos condutores", "esporângios aquáticos"]]
+  ],
+  "Célula vegetal": [
+    ["Uma característica exclusiva da célula vegetal em relação à animal é a presença de", "parede celular e cloroplastos", ["núcleo celular", "mitocôndrias", "membrana plasmática"]]
+  ],
+  "Fotossíntese": [
+    ["A fotossíntese ocorre principalmente nos organelos chamados", "cloroplastos", ["mitocôndrias", "lisossomas", "complexo de Golgi"]]
+  ],
+  "Raiz": [
+    ["A função principal da raiz nas plantas é", "fixação ao solo e absorção de água e nutrientes", ["realizar a fotossíntese", "produzir sementes", "atrair polinizadores"]]
+  ],
+  "Tecidos vegetais": [
+    ["O tecido vegetal responsável pela condução de seiva bruta (água e sais) é o", "xilema", ["floema", "epiderme", "parênquima"]]
+  ],
+
+  // Zoologia
+  "Porifera": [
+    ["Os Poríferos são conhecidos popularmente como", "esponjas-do-mar", ["águas-vivas", "corais", "minhocas"]]
+  ],
+  "Taxonomia animal": [
+    ["A Taxonomia animal organiza os organismos em categorias hierárquicas cujo nível mais abrangente é o", "Reino", ["Gênero", "Espécie", "Família"]]
+  ],
+  "Arthropoda": [
+    ["O filo Arthropoda caracteriza-se pela presença de", "exoesqueleto de quitina e apêndices articulados", ["corpo mole e concha calcária", "espinhos na pele", "notocorda dorsal"]]
+  ],
+  "Características dos animais": [
+    ["Todos os animais são organismos", "eucariontes, multicelulares e heterotróficos", ["procariontes e autótrofos", "unicelulares e fotossintéticos", "acelulares"]]
+  ],
+  "Sistema digestivo": [
+    ["Um sistema digestivo completo apresenta", "boca e ânus", ["apenas boca", "apenas vacúolo", "absorção cutânea pura"]]
+  ],
+
+  // Didáctica Geral
+  "Conceito de Didáctica": [
+    ["A Didáctica é o ramo da Pedagogia que estuda", "o processo de ensino e aprendizagem", ["a gestão financeira das escolas", "a história das guerras", "a anatomia humana"]]
+  ],
+  "Avaliação da aprendizagem": [
+    ["A avaliação que ocorre ao longo de todo o processo para acompanhar a evolução do aluno chama-se", "formativa", ["sumativa", "diagnóstica", "classificatória"]]
+  ],
+  "Processo de ensino-aprendizagem": [
+    ["No processo de ensino-aprendizagem moderno, o professor atua principalmente como", "mediador e facilitador da aprendizagem", ["único detentor do saber", "punidor de erros", "espectador passivo"]]
+  ],
+  "Métodos de ensino": [
+    ["Os métodos de ensino são", "caminhos e estratégias organizadas para atingir os objetivos educacionais", ["regulamentos disciplinares", "livros didáticos apenas", "notas das exames"]]
+  ]
+};
+
+// Estado da aplicação
+const defaultState = {
+  unlocked: { quimica: 1, botsist: 1, botgeral: 1, zoosist: 1, zoogeral: 1, didatica: 1 },
+  completed: { quimica: [], botsist: [], botgeral: [], zoosist: [], zoogeral: [], didatica: [] },
+  best: { quimica: {}, botsist: {}, botgeral: {}, zoosist: {}, zoogeral: {}, didatica: {} },
+  stats: { games: 0, correct: 0, wrong: 0, points: 0 }
+};
+
+let savedState;
+try {
+  savedState = JSON.parse(localStorage.getItem("blandino_academico_v2_state") || "null");
+} catch(e) { savedState = null; }
+
+const state = savedState ? Object.assign(defaultState, savedState) : defaultState;
+
+let currentGame = {
+  subjectId: null,
+  level: 1,
+  questions: [],
+  qIndex: 0,
+  correct: 0,
+  wrong: 0,
+  points: 0,
+  answered: false,
+  selected: null,
+  timer: 30,
+  timerId: null
+};
+
+let currentScreen = "home";
+let selectedSubjectId = "quimica";
+
+function saveState() {
+  localStorage.setItem("blandino_academico_v2_state", JSON.stringify(state));
+}
+
+function getCompletedCount(id) {
+  return (state.completed[id] || []).length;
+}
+
+function isUnlocked(id, n) {
+  return n <= Number(state.unlocked[id] || 1);
+}
+
+function getBest(id, n) {
+  return Number((state.best[id] || {})[n] || 0);
+}
+
+function getSubjectPercent(id) {
+  return Math.round((getCompletedCount(id) / 20) * 100);
+}
+
+function totalBestPoints() {
+  let sum = 0;
+  Object.keys(CURRICULUM).forEach(sId => {
+    const obj = state.best[sId] || {};
+    Object.values(obj).forEach(val => sum += Number(val));
+  });
+  return sum;
+}
+
+/* GERADOR DE PERGUNTAS PARA NÍVEL */
+function buildQuestionsForLevel(subjectId, levelNum) {
+  const subj = CURRICULUM[subjectId];
+  const levelInfo = subj.levels.find(l => l[0] === levelNum);
+  const tema1 = levelInfo ? levelInfo[1] : "Conceitos Gerais";
+  const tema2 = levelInfo ? levelInfo[2] : "Aplicações Práticas";
+
+  let questions = [];
+
+  // Tenta buscar no banco factual
+  const facts1 = TOPIC_FACTS[tema1] || [];
+  const facts2 = TOPIC_FACTS[tema2] || [];
+
+  const combinedFacts = [...facts1, ...facts2];
+
+  combinedFacts.forEach(item => {
+    const [qText, correct, wrongArr] = item;
+    const opts = shuffle([correct, ...wrongArr]);
+    questions.push({
+      question: qText,
+      options: opts,
+      answer: opts.indexOf(correct),
+      explanation: `A resposta correta é "${correct}". Tema abordado: ${tema1} / ${tema2}.`,
+      tema1, tema2
+    });
+  });
+
+  // Se precisar de mais perguntas para atingir 5 por nível, gera perguntas estruturadas nos temas
+  const templates = [
+    (t1, t2) => [`No âmbito da disciplina de ${subj.name}, qual o foco principal do estudo de ${t1}?`, `Compreender os fundamentos teóricos e práticos de ${t1}`, [`Estudar exclusivamente a história antiga`, `Analisar apenas cálculos matemáticos isolados`, `Medir temperaturas de ebulição exclusivamente`]],
+    (t1, t2) => [`A respeito do tema ${t2}, qual das seguintes afirmações expressa um conceito correto?`, `Representa uma componente essencial do conteúdo de ${subj.name} no nível ${levelNum}`, [`Trata-se de uma teoria ultrapassada sem aplicação`, `Não possui qualquer relação com as Ciências Naturais ou Didáctica`, `É um conceito aplicável unicamente a rochas sedimentares`]],
+    (t1, t2) => [`Qual a importância do estudo conjunto de ${t1} e ${t2}?`, `Proporcionar uma visão integrada dos conteúdos do Nível ${levelNum} em ${subj.name}`, [`Substituir todos os outros níveis académicos`, `Eliminar a necessidade de avaliação contínua`, `Apenas memorizar fórmulas sem aplicação`]],
+    (t1, t2) => [`Em ${subj.name} (Nível ${levelNum}), o tema "${t1}" relaciona-se diretamente com:`, `A consolidação de saberes essenciais da disciplina`, [`Apenas à meteorologia regional`, `O estudo de circuitos elétricos prediais`, `A física quântica avançada exclusivamente`]],
+    (t1, t2) => [`Ao analisar "${t2}", o estudante deve ser capaz de:`, `Identificar suas características, funções e aplicações no contexto acadêmico`, [`Ignorar as definições científicas estabelecidas`, `Confundir os conceitos de ${t1} com ${t2}`, `Apenas copiar textos sem interpretação`]]
+  ];
+
+  let idx = 0;
+  while (questions.length < 5) {
+    const tFunc = templates[idx % templates.length];
+    const [qText, correct, wrongArr] = tFunc(tema1, tema2);
+    const opts = shuffle([correct, ...wrongArr]);
+    questions.push({
+      question: qText,
+      options: opts,
+      answer: opts.indexOf(correct),
+      explanation: `Correto: ${correct}. Este conhecimento pertence ao Nível ${levelNum} (${tema1} & ${tema2}) de ${subj.name}.`,
+      tema1, tema2
+    });
+    idx++;
+  }
+
+  return questions.slice(0, 5);
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* CONTROLADOR DO QUIZ */
+function startLevel(subjectId, levelNum) {
+  if (!isUnlocked(subjectId, levelNum)) return;
+  
+  currentGame = {
+    subjectId,
+    level: levelNum,
+    questions: buildQuestionsForLevel(subjectId, levelNum),
+    qIndex: 0,
+    correct: 0,
+    wrong: 0,
+    points: 0,
+    answered: false,
+    selected: null,
+    timer: 30,
+    timerId: null
+  };
+  
+  currentScreen = "quiz";
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(currentGame.timerId);
+  currentGame.timer = 30;
+  renderTimer();
+  
+  currentGame.timerId = setInterval(() => {
+    if (currentScreen !== "quiz" || currentGame.answered) return;
+    currentGame.timer--;
+    renderTimer();
+    if (currentGame.timer <= 0) timeOut();
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(currentGame.timerId);
+  currentGame.timerId = null;
+}
+
+function timeOut() {
+  if (currentGame.answered) return;
+  currentGame.answered = true;
+  currentGame.wrong++;
+  renderQuestion();
+  showToast("Tempo esgotado!");
+  setTimeout(nextQuestion, 1600);
+}
+
+function answerQuestion(index) {
+  if (currentGame.answered) return;
+  currentGame.answered = true;
+  stopTimer();
+  
+  currentGame.selected = index;
+  const q = currentGame.questions[currentGame.qIndex];
+  if (index === q.answer) {
+    currentGame.correct++;
+    currentGame.points += 20;
+  } else {
+    currentGame.wrong++;
+  }
+  
+  renderQuestion();
+  setTimeout(nextQuestion, 1800);
+}
+
+function nextQuestion() {
+  if (currentScreen !== "quiz") return;
+  if (currentGame.qIndex < currentGame.questions.length - 1) {
+    currentGame.qIndex++;
+    currentGame.answered = false;
+    currentGame.selected = null;
+    startTimer();
+    renderQuestion();
+  } else {
+    finishLevel();
+  }
+}
+
+function finishLevel() {
+  stopTimer();
+  const total = currentGame.questions.length;
+  const pct = Math.round((currentGame.correct / total) * 100);
+  const sId = currentGame.subjectId;
+  const n = currentGame.level;
+
+  state.stats.games++;
+  state.stats.correct += currentGame.correct;
+  state.stats.wrong += currentGame.wrong;
+  state.stats.points += currentGame.points;
+
+  state.best[sId] = state.best[sId] || {};
+  state.best[sId][n] = Math.max(getBest(sId, n), currentGame.points);
+
+  state.completed[sId] = state.completed[sId] || [];
+  if (pct >= 60 && !state.completed[sId].includes(n)) {
+    state.completed[sId].push(n);
+  }
+  if (pct >= 60 && n < 20) {
+    state.unlocked[sId] = Math.max(Number(state.unlocked[sId] || 1), n + 1);
+  }
+
+  saveState();
+  currentScreen = "result";
+  renderResult();
+  if (pct >= 60) launchConfetti();
+}
+
+/* RENDERING DA INTERFACE */
+const screenEl = document.getElementById("screen");
+const topbarEl = document.getElementById("topbar");
+
+function setTop(show = true) {
+  topbarEl.classList.toggle("hidden", !show);
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m]));
+}
+
+function goHome() {
+  stopTimer();
+  currentScreen = "home";
+  renderHome();
+}
+
+function goBack() {
+  stopTimer();
+  if (currentScreen === "quiz" || currentScreen === "result") {
+    currentScreen = "levels";
+    renderLevels(selectedSubjectId);
+  } else if (currentScreen === "levels") {
+    currentScreen = "subjects";
+    renderSubjects();
+  } else {
+    goHome();
+  }
+}
+
+function renderHome() {
+  setTop(false);
+  currentScreen = "home";
+  screenEl.innerHTML = `
+    <section class="home fade">
+      <div class="logo">BA</div>
+      <h1>BLANDINO ACADÉMICO</h1>
+      <div class="subtitle">Quiz Educativo de Ciências & Didáctica</div>
+      <p class="slogan">“Aprender, praticar e evoluir.”</p>
+      
+      <div class="menu">
+        <button class="btn btn-primary" onclick="openSubjects()">INICIAR QUIZ</button>
+        <button class="btn btn-secondary" onclick="openSubjects()">DISCIPLINAS (6)</button>
+        <button class="btn btn-secondary" onclick="openProgress()">MEU PROGRESSO</button>
+        <button class="btn btn-gold" onclick="showToast('Pontuação Total: ' + totalBestPoints() + ' pts')">PONTUAÇÃO TOTAL: ${totalBestPoints()} PTS</button>
+        <button class="btn btn-secondary" onclick="openAbout()">SOBRE O APLICATIVO</button>
+      </div>
+    </section>
+  `;
+}
+
+function openSubjects() {
+  currentScreen = "subjects";
+  renderSubjects();
+}
+
+function renderSubjects() {
+  setTop(true);
+  screenEl.innerHTML = `
+    <section class="fade">
+      <h2 class="section-title">DISCIPLINAS</h2>
+      <p class="section-sub">Escolha uma das 6 disciplinas para acessar os 20 níveis de conteúdo.</p>
+      
+      <div class="grid">
+        ${Object.keys(CURRICULUM).map(sId => {
+          const s = CURRICULUM[sId];
+          const c = getCompletedCount(sId);
+          const p = getSubjectPercent(sId);
+          return `
+            <article class="card subject-card" onclick="openLevels('${sId}')">
+              <div class="subject-icon">${s.icon}</div>
+              <div style="flex:1">
+                <h3>${s.name}</h3>
+                <div class="small">${c}/20 Níveis Concluídos</div>
+                <div class="progress" style="margin-top:8px"><i style="width:${p}%"></i></div>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function openLevels(sId) {
+  selectedSubjectId = sId;
+  currentScreen = "levels";
+  renderLevels(sId);
+}
+
+function renderLevels(sId) {
+  setTop(true);
+  const subj = CURRICULUM[sId];
+  
+  screenEl.innerHTML = `
+    <section class="fade">
+      <h2 class="section-title">${subj.icon} ${subj.name}</h2>
+      <p class="section-sub">Alcance pelo menos 60% em cada nível para desbloquear o próximo.</p>
+      
+      <div class="grid" style="margin-bottom:16px">
+        <div class="card">
+          <span class="badge">Níveis Concluídos</span>
+          <h3 style="margin:6px 0; font-size:22px;">${getCompletedCount(sId)} / 20</h3>
+          <div class="progress"><i style="width:${getSubjectPercent(sId)}%"></i></div>
+        </div>
+        <div class="card">
+          <span class="badge gold">Nível Atual</span>
+          <h3 style="margin:6px 0; font-size:22px;">Nível ${state.unlocked[sId] || 1}</h3>
+          <div class="small">Mínimo para passar: 60%</div>
+        </div>
+      </div>
+      
+      <div class="level-grid">
+        ${subj.levels.map(l => {
+          const n = l[0];
+          const t1 = l[1];
+          const t2 = l[2];
+          const unlocked = isUnlocked(sId, n);
+          const done = (state.completed[sId] || []).includes(n);
+          
+          return `
+            <button class="level ${unlocked ? '' : 'locked'} ${done ? 'done' : ''}" 
+                    onclick="${unlocked ? `startLevel('${sId}', ${n})` : ''}" ${unlocked ? '' : 'disabled'}>
+              <div class="level-num">Nível ${n}</div>
+              <div class="level-topics">${esc(t1)}<br><b>${esc(t2)}</b></div>
+              <div class="level-status">${done ? '✓ Feito' : (unlocked ? '🔓 Aberto' : '🔒 Bloqueado')}</div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function renderQuestion() {
+  setTop(true);
+  const q = currentGame.questions[currentGame.qIndex];
+  const total = currentGame.questions.length;
+  const pct = Math.round((currentGame.qIndex / total) * 100);
+  const subj = CURRICULUM[currentGame.subjectId];
+
+  screenEl.innerHTML = `
+    <section class="fade">
+      <div class="quiz-head">
+        <div class="quiz-meta">
+          <strong>${subj.icon} ${subj.name}</strong>
+          <span>Nível ${currentGame.level} de 20</span>
+        </div>
+        <div class="quiz-meta" style="margin-top:8px;">
+          <span>Pergunta ${currentGame.qIndex + 1} de ${total}</span>
+          <span id="timer" class="timer">Tempo: ${currentGame.timer}s</span>
+          <span>Pontos: ${currentGame.points}</span>
+        </div>
+        <div class="progress" style="margin-top:10px;"><i style="width:${pct}%"></i></div>
+      </div>
+
+      <article class="question-card">
+        <div class="badge">Nível ${currentGame.level}</div>
+        <div class="topics-tag">📌 Temas: ${esc(q.tema1)} | ${esc(q.tema2)}</div>
+        
+        <div class="question">${esc(q.question)}</div>
+        
+        <div class="options">
+          ${q.options.map((opt, i) => {
+            let cls = "option";
+            if (currentGame.answered) {
+              cls += " disabled";
+              if (i === q.answer) cls += " correct";
+              else if (i === currentGame.selected) cls += " wrong";
+            }
+            return `
+              <button class="${cls}" onclick="answerQuestion(${i})" ${currentGame.answered ? 'disabled' : ''}>
+                <b>${String.fromCharCode(65 + i)})</b> ${esc(opt)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${currentGame.answered ? `
+          <div class="feedback ${currentGame.selected === q.answer ? 'ok' : 'no'}">
+            ${currentGame.selected === q.answer ? '✓ Resposta Correta!' : '✗ Resposta Incorreta!'}
+          </div>
+          <div class="explanation">
+            <strong>Explicação:</strong> ${esc(q.explanation)}
+          </div>
+        ` : ''}
+      </article>
+    </section>
+  `;
+  renderTimer();
+}
+
+function renderTimer() {
+  const el = document.getElementById("timer");
+  if (!el) return;
+  el.textContent = `Tempo: ${currentGame.timer}s`;
+  el.classList.toggle("danger", currentGame.timer <= 8);
+}
+
+function renderResult() {
+  setTop(true);
+  const total = currentGame.questions.length;
+  const p = Math.round((currentGame.correct / total) * 100);
+  const subj = CURRICULUM[currentGame.subjectId];
+  const passed = p >= 60;
+  const n = currentGame.level;
+  const isLast = n === 20;
+
+  screenEl.innerHTML = `
+    <section class="result fade">
+      <div class="result-card">
+        <div class="badge">${subj.name} • Nível ${n}</div>
+        <h2 class="section-title" style="margin-top:10px;">RESULTADO FINAL</h2>
+        
+        <div class="score-ring" style="--pct:${p}%">
+          <div>${p}%</div>
+        </div>
+        
+        <h3 style="color:var(--navy); margin:0 0 10px;">${p >= 80 ? 'Excelente Desempenho!' : (passed ? 'Aprovado!' : 'Necessita de Revisão')}</h3>
+        
+        <div class="stats">
+          <div class="stat"><strong>${currentGame.correct}/${total}</strong><span>Acertos</span></div>
+          <div class="stat"><strong>${currentGame.wrong}</strong><span>Erros</span></div>
+          <div class="stat"><strong>${currentGame.points}</strong><span>Pontos</span></div>
+        </div>
+
+        ${passed ? `
+          <div class="success">
+            🎉 PARABÉNS! 🎉<br>
+            O BLANDINO AGRADECE PELA SUA PARTICIPAÇÃO!<br><br>
+            Nível ${n} concluído com sucesso!
+          </div>
+        ` : `
+          <div class="danger-box">
+            Nível não concluído. Estude os temas e tente novamente para prosseguir.
+          </div>
+        `}
+
+        ${passed && isLast ? `
+          <div class="notice">
+            🏆 <strong>DISCIPLINA CONCLUÍDA!</strong><br>
+            Parabéns! Você completou todos os 20 níveis de ${esc(subj.name)}.
+          </div>
+        ` : ''}
+
+        <div class="actions">
+          ${passed && !isLast ? `
+            <button class="btn btn-primary" onclick="startLevel('${currentGame.subjectId}', ${n + 1})">PRÓXIMO NÍVEL (${n + 1})</button>
+          ` : ''}
+          <button class="btn btn-secondary" onclick="openLevels('${currentGame.subjectId}')">VER TODOS OS NÍVEIS</button>
+          <button class="btn btn-secondary" onclick="startLevel('${currentGame.subjectId}', ${n})">REPETIR NÍVEL</button>
+          <button class="btn btn-secondary" onclick="goHome()">INÍCIO</button>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function openProgress() {
+  currentScreen = "progress";
+  renderProgress();
+}
+
+function renderProgress() {
+  setTop(true);
+  screenEl.innerHTML = `
+    <section class="fade">
+      <h2 class="section-title">MEU PROGRESSO</h2>
+      <p class="section-sub">O seu progresso acadêmico é guardado automaticamente neste dispositivo.</p>
+      
+      ${Object.keys(CURRICULUM).map(sId => {
+        const s = CURRICULUM[sId];
+        const c = getCompletedCount(sId);
+        const p = getSubjectPercent(sId);
+        return `
+          <div class="progress-row">
+            <div class="row-top">
+              <span>${s.icon} ${s.name}</span>
+              <span>${c} / 20 Níveis</span>
+            </div>
+            <div class="progress"><i style="width:${p}%"></i></div>
+            <div class="small" style="margin-top:6px;">Desbloqueado até Nível ${state.unlocked[sId] || 1}</div>
+          </div>
+        `;
+      }).join('')}
+
+      <div class="card" style="margin-top:16px;">
+        <strong>Estatísticas Gerais:</strong>
+        <p class="small" style="margin:8px 0;">Partidas: ${state.stats.games} | Respostas Corretas: ${state.stats.correct} | Pontuação Cumulativa: ${state.stats.points}</p>
+        <button class="btn btn-danger" onclick="resetProgress()" style="width:100%;">REINICIAR TODO O PROGRESSO</button>
+      </div>
+    </section>
+  `;
+}
+
+function resetProgress() {
+  if (confirm("Tem certeza de que deseja reiniciar todo o seu progresso?")) {
+    localStorage.removeItem("blandino_academico_v2_state");
+    location.reload();
+  }
+}
+
+function openAbout() {
+  currentScreen = "about";
+  renderAbout();
+}
+
+function renderAbout() {
+  setTop(true);
+  screenEl.innerHTML = `
+    <section class="fade">
+      <article class="card about">
+        <div class="logo" style="margin:0 auto 15px;">BA</div>
+        <h2 class="section-title" style="text-align:center;">BLANDINO ACADÉMICO</h2>
+        <p style="text-align:center; font-weight:700; color:var(--blue);">Aplicação Educativa de Avaliação de Conhecimentos</p>
+        
+        <p>O <strong>Blandino Académico</strong> é um aplicativo educativo desenvolvido para auxiliar estudantes na fixação de conteúdos acadêmicos abrangendo 6 disciplinas fundamentais:</p>
+        <ul>
+          <li>🧪 Química Básica (20 Níveis)</li>
+          <li>🌿 Botânica Sistemática (20 Níveis)</li>
+          <li>🌱 Botânica Geral (20 Níveis)</li>
+          <li>🦓 Zoologia Sistemática (20 Níveis)</li>
+          <li>🐾 Zoologia Geral (20 Níveis)</li>
+          <li>📚 Didáctica Geral (20 Níveis)</li>
+        </ul>
+        
+        <p><strong>Autor e Desenvolvedor:</strong> Blandino Alsênio</p>
+        <p><strong>Lema:</strong> “Aprender, praticar e evoluir.”</p>
+        <p class="small">Desenvolvido em formato Web App (HTML5/CSS3/JS) totalmente offline e responsivo, pronto para ser empacotado para Android (APK) via WebView.</p>
+      </article>
+    </section>
+  `;
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function launchConfetti() {
+  const box = document.getElementById("confetti");
+  if (!box) return;
+  box.innerHTML = "";
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "%";
+    p.style.setProperty("--x", (Math.random() * 260 - 130) + "px");
+    p.style.animationDelay = (Math.random() * 0.5) + "s";
+    p.style.background = ["#0b4f9c", "#198754", "#d99b16", "#d9363e"][Math.floor(Math.random() * 4)];
+    box.appendChild(p);
+  }
+  setTimeout(() => box.innerHTML = "", 2500);
+}
+
+// Inicialização
+window.addEventListener("DOMContentLoaded", () => {
+  renderHome();
+});
+</script>
+</body>
+</html>
